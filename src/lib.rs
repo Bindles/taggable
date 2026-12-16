@@ -53,7 +53,7 @@ impl TagOptions {
     }
 }
 
-fn tokenize(input: &str, options: &TagOptions) -> Vec<&str> {
+fn tokenize<'a>(input: &'a str, options: &TagOptions) -> Vec<&'a str> {
     input
         .split(|character: char| options.delimiters.contains(&character))
         .map(str::trim)
