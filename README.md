@@ -15,7 +15,8 @@ Online: [GitHub](https://github.com/Bindles/taggable) ·
 ## Status
 
 Version 0.1.0. One crate, no dependencies, tests on stable Rust.
-The core is framework-neutral.
+The core is framework-neutral and enables `#![forbid(unsafe_code)]` and
+`#![warn(missing_docs)]`.
 
 ## Rails to Rust
 
@@ -63,11 +64,33 @@ assert_eq!(both, vec!["post:1", "post:2"]);
 - `counts` merges spellings that match under the current options and uses the
   first spelling seen as the display name. It sorts by count, highest first,
   then by name.
-- `set` with an empty input removes the entry. `remove` also removes an entry
-  when no tags are left.
+- `set` with an empty input removes the entry. `add` with an empty input does
+  not create an entry. `remove` also removes an entry when no tags are left.
 - `tagged_with` with `TagMatch::Any` matches at least one tag, `TagMatch::All`
   matches every tag, and an empty tag slice matches nothing. `exclude` flips
   the result.
+
+## API
+
+`TagOptions` has `new`/`default`, `with_delimiters(&[char])`,
+`force_lowercase()` and `strict_case()`, plus public fields.
+
+`TagList` holds unique tags in insertion order: `new`, `parse(input)`,
+`parse_with(input, options)`, `tags()`, `len()`, `is_empty()`,
+`into_tags()`, `contains(tag)`, `contains_with(tag, options)`,
+`add(input, options)` and `remove(input, options)`. Both `add` and `remove`
+return the number of tags added or removed. `Display` joins tags with `", "`.
+
+`Taggings` stores one `TagList` per `(taggable, context)` key: `new(options)`,
+`options()`, `default()`, `set(taggable, context, input)`,
+`add(taggable, context, input)`, `remove(taggable, context, input)`,
+`tags(taggable, context)`, `counts(context)`, `most_used(context, limit)`,
+`least_used(context, limit)` and
+`tagged_with(context, tags, TagMatch, exclude)`.
+
+`TagCount` has public `name` and `count` fields. `TagMatch` is `Any` or `All`.
+`TagList::add` builds a key set once for duplicate checks, and `counts` sorts
+without allocating per comparison.
 
 ## Limits
 

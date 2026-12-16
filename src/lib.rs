@@ -3,8 +3,11 @@
 //! [`TagList`] parses and normalizes tag lists. [`Taggings`] keeps tag lists
 //! per taggable and context, with counts and simple `tagged_with` queries.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::cmp::Reverse;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 /// Parsing and matching options for tag lists.
@@ -143,14 +146,21 @@ impl TagList {
     ///
     /// Returns the number of tags added.
     pub fn add(&mut self, input: &str, options: &TagOptions) -> usize {
+        let mut keys: BTreeSet<String> = self
+            .tags
+            .iter()
+            .map(|tag| match_key(tag, options))
+            .collect();
         let mut added = 0;
         for raw in tokenize(input, options) {
             let tag = normalize(raw, options);
-            if tag.is_empty() || self.contains_with(&tag, options) {
+            if tag.is_empty() {
                 continue;
             }
-            self.tags.push(tag);
-            added += 1;
+            if keys.insert(match_key(&tag, options)) {
+                self.tags.push(tag);
+                added += 1;
+            }
         }
         added
     }
@@ -158,7 +168,7 @@ impl TagList {
     /// Removes the tags named in `input`. Returns the number of tags removed.
     pub fn remove(&mut self, input: &str, options: &TagOptions) -> usize {
         let before = self.tags.len();
-        let keys: Vec<String> = tokenize(input, options)
+        let keys: BTreeSet<String> = tokenize(input, options)
             .into_iter()
             .map(|raw| normalize(raw, options))
             .filter(|tag| !tag.is_empty())
@@ -238,8 +248,15 @@ impl Taggings {
     pub fn add(&mut self, taggable: &str, context: &str, input: &str) -> usize {
         let key = entry_key(taggable, context);
         let options = &self.options;
-        let list = self.entries.entry(key).or_default();
-        list.add(input, options)
+        if let Some(list) = self.entries.get_mut(&key) {
+            return list.add(input, options);
+        }
+        let list = TagList::parse_with(input, options);
+        let added = list.len();
+        if added > 0 {
+            let _ = self.entries.insert(key, list);
+        }
+        added
     }
 
     /// Removes tags from one taggable in one context. Returns the number removed.
@@ -286,7 +303,11 @@ impl Taggings {
             }
         }
         let mut result: Vec<TagCount> = counts.into_values().collect();
-        result.sort_by_key(|tag| (Reverse(tag.count), tag.name.clone()));
+        result.sort_by(|left, right| {
+            Reverse(left.count)
+                .cmp(&Reverse(right.count))
+                .then_with(|| left.name.cmp(&right.name))
+        });
         result
     }
 
@@ -300,7 +321,11 @@ impl Taggings {
     /// Returns the least used tag counts in a context, then by name.
     pub fn least_used(&self, context: &str, limit: usize) -> Vec<TagCount> {
         let mut counts = self.counts(context);
-        counts.sort_by_key(|tag| (tag.count, tag.name.clone()));
+        counts.sort_by(|left, right| {
+            left.count
+                .cmp(&right.count)
+                .then_with(|| left.name.cmp(&right.name))
+        });
         counts.truncate(limit);
         counts
     }
