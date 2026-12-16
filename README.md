@@ -7,6 +7,11 @@ Tag list parsing, in-memory taggings, counts and tag queries, for Rust.
 A Rust port of the [`acts-as-taggable-on`](https://github.com/mbleigh/acts-as-taggable-on) gem.
 Part of [#rustports](https://github.com/Bindles/bindles#rust-ports-rustports).
 
+Online: [GitHub](https://github.com/Bindles/taggable) ·
+[Docs](https://bindles-rust-ports-7k5h3q.freebuff.site/docs/taggable) ·
+[How and why](https://bindles-rust-ports-7k5h3q.freebuff.site/blog/taggable-how-and-why) ·
+[Map](https://github.com/Bindles/bindles#rust-ports-rustports).
+
 ## Status
 
 Version 0.1.0. One crate, no dependencies, tests on stable Rust.
