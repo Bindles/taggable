@@ -332,9 +332,7 @@ impl Taggings {
                 .collect();
             let matches = match mode {
                 TagMatch::Any => wanted.iter().any(|tag| keys.contains(tag)),
-                TagMatch::All => {
-                    !wanted.is_empty() && wanted.iter().all(|tag| keys.contains(tag))
-                }
+                TagMatch::All => !wanted.is_empty() && wanted.iter().all(|tag| keys.contains(tag)),
             };
             let include = if exclude { !matches } else { matches };
             if include {
