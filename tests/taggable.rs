@@ -50,7 +50,10 @@ fn taggings_track_tags_by_context_and_counts() {
     store.set("post:1", "skills", "rust, writing");
     assert_eq!(store.tags("post:1", "tags").len(), 2);
     assert_eq!(names(store.tags("post:1", "tags")), vec!["rust", "rails"]);
-    assert_eq!(names(store.tags("post:1", "skills")), vec!["rust", "writing"]);
+    assert_eq!(
+        names(store.tags("post:1", "skills")),
+        vec!["rust", "writing"]
+    );
     assert!(store.tags("post:9", "tags").is_empty());
 
     let counts = store.counts("tags");
@@ -107,7 +110,10 @@ fn add_remove_and_clear_entries() {
     let mut store = Taggings::default();
     assert_eq!(store.add("post:1", "tags", "rust, rails"), 2);
     assert_eq!(store.add("post:1", "tags", "rust, wasm"), 1);
-    assert_eq!(names(store.tags("post:1", "tags")), vec!["rust", "rails", "wasm"]);
+    assert_eq!(
+        names(store.tags("post:1", "tags")),
+        vec!["rust", "rails", "wasm"]
+    );
     assert_eq!(store.remove("post:1", "tags", "rails, missing"), 1);
     assert_eq!(names(store.tags("post:1", "tags")), vec!["rust", "wasm"]);
     assert_eq!(store.remove("post:9", "tags", "rust"), 0);
